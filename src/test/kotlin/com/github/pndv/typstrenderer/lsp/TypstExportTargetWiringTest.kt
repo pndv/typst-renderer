@@ -22,19 +22,6 @@ import java.nio.file.Path
  * real project. The main file itself is created on **disk** rather than through the fixture,
  * because [resolveTypstMainFile] validates it with `java.io.File.isFile` — the light fixture's
  * in-memory `temp://` VFS is invisible to `java.io.File`.
- *
- * **Deliberately not gated on `pluginRegisteredInTestPlatform()`.** The sibling fixture tests
- * need that gate because they exercise plugin *extension points* (the `.typ` file type, the LSP
- * provider), which the 2026.2 test platform cannot resolve — it omits
- * `intellij.libraries.lucene.common`, excluding this plugin. Nothing here depends on those: the
- * assertions need only a project, `ProjectFileIndex`, and the annotation-registered
- * [TypstProjectSettingsState]. Verified running (not skipped) on the 262 test platform.
- *
- * Leaving it ungated is the safer default — an early-return gate turns a platform regression into
- * three silently-green no-ops, whereas without it the failure is loud. If these ever do start
- * failing for test-platform reasons rather than a real defect, re-add the gate as an
- * early-return `pluginRegisteredInTestPlatform()` check at the top of each test — early-return,
- * **not** `Assume`, because JUnit3 turns a failed assumption into an error.
  */
 class TypstExportTargetWiringTest : BasePlatformTestCase() {
 

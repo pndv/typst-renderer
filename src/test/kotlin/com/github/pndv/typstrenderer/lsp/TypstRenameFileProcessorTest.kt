@@ -1,6 +1,5 @@
 package com.github.pndv.typstrenderer.lsp
 
-import com.github.pndv.typstrenderer.pluginRegisteredInTestPlatform
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.Document
@@ -16,6 +15,7 @@ import com.intellij.psi.PsiManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either
+import org.mockito.kotlin.mock
 import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 
@@ -36,7 +36,6 @@ class TypstRenameFileProcessorTest : BasePlatformTestCase() {
     // ---- canProcessElement ----
 
     fun testCanProcessElement_typstFile_isTrue() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("A.typ", "#let greeting = 1")
         assertTrue(processor.canProcessElement(psiFile))
     }
@@ -47,7 +46,6 @@ class TypstRenameFileProcessorTest : BasePlatformTestCase() {
     }
 
     fun testCanProcessElement_nonFileElement_isFalse() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("A.typ", "#let greeting = 1")
         val leaf = checkNotNull(psiFile.firstChild) { "expected a child element" }
         assertFalse(processor.canProcessElement(leaf))
@@ -143,7 +141,15 @@ class TypstRenameFileProcessorTest : BasePlatformTestCase() {
                 Either.forLeft(
                     TextDocumentEdit(
                         VersionedTextDocumentIdentifier(dependent.toUri().toString(), 0),
-                        listOf(TextEdit(Range(Position(0, 9), Position(0, 14)), "Z.typ")),
+                        listOf(
+                            Either.forLeft<TextEdit, SnippetTextEdit>(
+                                TextEdit(
+                                    Range(
+                                        Position(0, 9), Position(0, 14)
+                                    ), "Z.typ"
+                                )
+                            )
+                        ),
                     )
                 ),
             )
@@ -189,8 +195,11 @@ class TypstRenameFileProcessorTest : BasePlatformTestCase() {
         }) { "Could not resolve $path in the VFS" }
 }
 
-/** Test double returning a canned `workspace/willRenameFiles` answer. */
-private class FakeWillRenameClient(private val response: WorkspaceEdit?) : LspClient {
+/**
+ * Test double returning a canned `workspace/willRenameFiles` answer. Members the tests do not use,
+ * including the platform-internal ones, are forwarded to a Mockito stub so this class never overrides them.
+ */
+private class FakeWillRenameClient(private val response: WorkspaceEdit?) : LspClient by mock<LspClient>() {
 
     var callCount = 0
         private set

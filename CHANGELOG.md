@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+
+### Changed
+
+- **Supports IntelliJ IDEA 2026.3** (build 263) and is built against 2026.3.0.1. **2026.2 is no longer supported**:
+  users on 2026.2 can keep using 0.6.2, which stays available from the plugin's **Versions** tab on JetBrains
+  Marketplace.
+  - The Output console's **Clear** and **Scroll to End** actions use the console data key introduced in 2026.3.
+  - Rename refactoring reads the snippet edits that the language-server protocol library in 2026.3 can return,
+    applying their text as-is.
+  - The bundled tool list (`platforms.json`) is now read without the Jackson library, which 2026.3 no longer makes
+    available to plugins.
+- **tinymist updated to v0.15.12** (from v0.15.8). The commands the plugin sends, the semantic-token legend and the
+  live preview's commands are unchanged upstream. The new version brings:
+  - fixes for Windows paths containing backslashes;
+  - smoother live-preview scrolling on low-DPI displays;
+  - a warning from tinymist when it rejects a setting.
+- Built with Gradle 9.9.3 and Kotlin 2.4.21.
+
 ## [0.6.2] - 2026-09-25
 
 ### Added
