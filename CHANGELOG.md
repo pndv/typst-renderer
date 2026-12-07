@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-11-27
+## [0.7.0] - 2026-12-07
 
 ### Changed
 
@@ -20,8 +20,9 @@
   live preview's commands are unchanged upstream. The new version brings:
   - fixes for Windows paths containing backslashes;
   - smoother live-preview scrolling on low-DPI displays;
-  - a warning from tinymist when it rejects a setting.
-- Built with Gradle 9.9.3 and Kotlin 2.4.21.
+  - a warning from tinymist when it rejects a setting;
+  - a newer formatter (typstyle 0.15.2), so **Reformat Code** may lay out some documents slightly differently.
+- Built with Gradle 9.9.3, Kotlin 2.4.21 and the IntelliJ Platform Gradle Plugin 2.20.1.
 
 ## [0.6.2] - 2026-09-25
 
@@ -531,7 +532,8 @@ in the tree, unwired, as a revert hatch and will be removed in a later release.
 - Settings page under <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Typst</kbd> for configuring binary paths
 - "Typst Output" tool window for viewing compilation output
 
-[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.6.2...HEAD
+[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/pndv/typst-renderer/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/pndv/typst-renderer/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/pndv/typst-renderer/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/pndv/typst-renderer/compare/0.5.1...0.6.0
