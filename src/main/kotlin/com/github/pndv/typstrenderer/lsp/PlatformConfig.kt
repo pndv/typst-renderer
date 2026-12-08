@@ -1,9 +1,12 @@
 package com.github.pndv.typstrenderer.lsp
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.logger
 import org.jetbrains.annotations.VisibleForTesting
+import java.io.Reader
 
 private val LOG = logger<PlatformConfig>()
 
@@ -61,7 +64,7 @@ private val PINNED_DOWNLOAD_URL = Regex("""https://github\.com/([^/]+)/([^/]+)/r
 
 /**
  * Parses the pin out of a release-download base URL such as
- * `https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.8`. Returns `null` for
+ * `https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.12`. Returns `null` for
  * anything else — a `releases/latest` URL pins nothing, and a test override pointing at a local
  * server is not a release.
  */
@@ -158,11 +161,58 @@ object PlatformConfig {
     private fun load(): Map<String, ToolConfig> {
         val stream = PlatformConfig::class.java.getResourceAsStream("/platforms.json")
             ?: error("platforms.json not found on classpath")
-        val typeRef = object : TypeReference<Map<String, ToolConfigDto>>() {}
-        val raw: Map<String, ToolConfigDto> = stream.use {
-            jacksonObjectMapper().readValue(it, typeRef)
+        return stream.reader(Charsets.UTF_8).use { parse(it) }
+    }
+
+    /**
+     * Parses the `platforms.json` schema from [reader]; throws [IllegalArgumentException] naming the bad field.
+     *
+     * Parsed by hand rather than reflectively bound: Gson's reflective binding bypasses Kotlin
+     * constructors, so a missing field would surface as a null in a non-null property far from
+     * here. Walking the tree fails fast, at load time, naming the field that is wrong.
+     */
+    @VisibleForTesting
+    internal fun parse(reader: Reader): Map<String, ToolConfig> {
+        val root = JsonParser.parseReader(reader)
+        require(root.isJsonObject) { "platforms.json: top level must be an object" }
+        val raw = root.asJsonObject.entrySet().associate { (tool, value) ->
+            tool to parseToolConfigDto(tool, value)
         }
+        LOG.debug { "platforms.json: loaded tools ${raw.keys}" }
         return raw.mapValues { (_, dto) -> dto.toToolConfig() }
+    }
+
+    private fun parseToolConfigDto(tool: String, element: JsonElement): ToolConfigDto {
+        require(element.isJsonObject) { "platforms.json: '$tool' must be an object" }
+        val obj = element.asJsonObject
+        val platforms = obj.get("platforms")
+        require(platforms != null && platforms.isJsonArray) { "platforms.json: '$tool.platforms' must be an array" }
+        return ToolConfigDto(
+            baseUrl = obj.requiredString("baseUrl", tool),
+            platforms = platforms.asJsonArray.mapIndexed { index, entry ->
+                val where = "$tool.platforms[$index]"
+                require(entry.isJsonObject) { "platforms.json: '$where' must be an object" }
+                val entryObj = entry.asJsonObject
+                PlatformEntryDto(
+                    os = entryObj.requiredString("os", where),
+                    arch = entryObj.requiredString("arch", where),
+                    asset = entryObj.requiredString("asset", where),
+                    archive = entryObj.optionalString("archive", where),
+                )
+            },
+        )
+    }
+
+    private fun JsonObject.requiredString(name: String, where: String): String =
+        optionalString(name, where) ?: throw IllegalArgumentException("platforms.json: '$where.$name' is missing")
+
+    private fun JsonObject.optionalString(name: String, where: String): String? {
+        val value = get(name)
+        if (value == null || value.isJsonNull) return null
+        require(value.isJsonPrimitive && value.asJsonPrimitive.isString) {
+            "platforms.json: '$where.$name' must be a string"
+        }
+        return value.asString
     }
 
     /**

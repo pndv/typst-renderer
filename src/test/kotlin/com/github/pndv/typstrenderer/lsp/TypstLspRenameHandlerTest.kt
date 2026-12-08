@@ -1,6 +1,5 @@
 package com.github.pndv.typstrenderer.lsp
 
-import com.github.pndv.typstrenderer.pluginRegisteredInTestPlatform
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.application.ApplicationManager
@@ -23,6 +22,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.jsonrpc.messages.Either3
+import org.mockito.kotlin.mock
 import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 
@@ -58,7 +58,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
      * so an otherwise-complete symbol-rename context still yields `false` here.
      */
     fun testIsAvailable_whenTypstFileInEditorButNoLspClient_returnsFalse() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("test.typ", "#let foo<caret> = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -97,7 +96,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
      * to the element-based `invoke()` overload instead, which cannot rename a file.
      */
     fun testIsAvailable_whenTypstFileButNoEditor_returnsFalse() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("test.typ", "#let foo = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -121,7 +119,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
      * `ProjectFileIndex.isInContent`, and fixture files live in the out-of-content `temp://` VFS.
      */
     fun testTypstFileForSymbolRename_withEditorOnTypstFile_returnsFile() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("test.typ", "#let foo<caret> = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -139,7 +136,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
 
     /** The file-rename context that used to be swallowed, checked at the gate itself. */
     fun testTypstFileForSymbolRename_withoutEditor_returnsNull() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("test.typ", "#let foo = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -376,13 +372,25 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
                 Either.forLeft(
                     TextDocumentEdit(
                         VersionedTextDocumentIdentifier(uri1, 0),
-                        listOf(TextEdit(Range(Position(0, 5), Position(0, 8)), "bar")),
+                        listOf(
+                            Either.forLeft<TextEdit, SnippetTextEdit>(
+                                TextEdit(
+                                    Range(Position(0, 5), Position(0, 8)), "bar"
+                                )
+                            )
+                        ),
                     )
                 ),
                 Either.forLeft(
                     TextDocumentEdit(
                         VersionedTextDocumentIdentifier(uri2, 0),
-                        listOf(TextEdit(Range(Position(0, 0), Position(0, 3)), "bar")),
+                        listOf(
+                            Either.forLeft<TextEdit, SnippetTextEdit>(
+                                TextEdit(
+                                    Range(Position(0, 0), Position(0, 3)), "bar"
+                                )
+                            )
+                        ),
                     )
                 ),
             )
@@ -509,7 +517,15 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
                 Either.forLeft(
                     TextDocumentEdit(
                         VersionedTextDocumentIdentifier(dependent.toUri().toString(), 0),
-                        listOf(TextEdit(Range(Position(0, 9), Position(0, 14)), "Z.typ")),
+                        listOf(
+                            Either.forLeft<TextEdit, SnippetTextEdit>(
+                                TextEdit(
+                                    Range(
+                                        Position(0, 9), Position(0, 14)
+                                    ), "Z.typ"
+                                )
+                            )
+                        ),
                     )
                 ),
                 Either.forRight(
@@ -618,7 +634,15 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
                 Either.forLeft(
                     TextDocumentEdit(
                         VersionedTextDocumentIdentifier(dependent.toUri().toString(), 0),
-                        listOf(TextEdit(Range(Position(0, 9), Position(0, 14)), "Z.typ")),
+                        listOf(
+                            Either.forLeft<TextEdit, SnippetTextEdit>(
+                                TextEdit(
+                                    Range(
+                                        Position(0, 9), Position(0, 14)
+                                    ), "Z.typ"
+                                )
+                            )
+                        ),
                     )
                 ),
                 Either.forRight(
@@ -666,7 +690,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
      * PSI element, deliberately no editor) and checks who wins.
      */
     fun testProjectViewContext_platformFileHandlerWinsNotOurs() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("A.typ", "#let greeting = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -687,7 +710,6 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
 
     /** End to end: the handler the platform picks for that context really does rename the file. */
     fun testProjectViewRename_renamesTheFileOnDisk() {
-        if (!pluginRegisteredInTestPlatform()) return
         val psiFile = myFixture.configureByText("A.typ", "#let greeting = 1")
         val ctx =
             SimpleDataContext.builder()
@@ -726,9 +748,11 @@ class TypstLspRenameHandlerTest : BasePlatformTestCase() {
 
 /**
  * Test double for [LspClient]. Responses are consumed in call order.
- * Store a [Throwable] in [responses] to simulate a failed/timeout request.
+ * Store a [Throwable] in [responses] to simulate a failed/timeout request. Members the tests do not
+ * use, including the platform-internal ones, are forwarded to a Mockito stub so this class never
+ * overrides them.
  */
-private class FakeLspClient(private vararg val responses: Any?) : LspClient {
+private class FakeLspClient(private vararg val responses: Any?) : LspClient by mock<LspClient>() {
 
     var callCount = 0
         private set

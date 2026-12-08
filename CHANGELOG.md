@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Changed
+
+- **Supports IntelliJ IDEA 2026.3** (build 263) and is built against 2026.3.0.1. **2026.2 is no longer supported**:
+  users on 2026.2 can keep using 0.6.2, which stays available from the plugin's **Versions** tab on JetBrains
+  Marketplace.
+  - The Output console's **Clear** and **Scroll to End** actions use the console data key introduced in 2026.3.
+  - Rename refactoring reads the snippet edits that the language-server protocol library in 2026.3 can return,
+    applying their text as-is.
+  - The bundled tool list (`platforms.json`) is now read without the Jackson library, which 2026.3 no longer makes
+    available to plugins.
+- **tinymist updated to v0.15.12** (from v0.15.8). The commands the plugin sends, the semantic-token legend and the
+  live preview's commands are unchanged upstream. The new version brings:
+  - fixes for Windows paths containing backslashes;
+  - smoother live-preview scrolling on low-DPI displays;
+  - a warning from tinymist when it rejects a setting;
+  - a newer formatter (typstyle 0.15.2), so **Reformat Code** may lay out some documents slightly differently.
+- Built with Gradle 9.9.3, Kotlin 2.4.21 and the IntelliJ Platform Gradle Plugin 2.20.1.
+
 ## [0.6.2] - 2026-09-25
 
 ### Added
@@ -512,7 +532,8 @@ in the tree, unwired, as a revert hatch and will be removed in a later release.
 - Settings page under <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Typst</kbd> for configuring binary paths
 - "Typst Output" tool window for viewing compilation output
 
-[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.6.2...HEAD
+[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/pndv/typst-renderer/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/pndv/typst-renderer/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/pndv/typst-renderer/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/pndv/typst-renderer/compare/0.5.1...0.6.0

@@ -7,7 +7,7 @@ import org.jetbrains.annotations.PropertyKey
 @NonNls
 private const val BUNDLE = "messages.TypstBundle"
 
-object TypstBundle : DynamicBundle(BUNDLE) {
+object TypstBundle : DynamicBundle(TypstBundle::class.java, BUNDLE) {
 
     @JvmStatic
     fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any) =

@@ -79,7 +79,7 @@ internal enum class PreviewInvertColours(val wireValue: String) {
  *
  * Wire shapes below were verified against tinymist v0.15.2 with a hand-driven JSON-RPC probe
  * rather than read off upstream docs — see docs/improvements.md, Tier 2.7 — and re-verified
- * unchanged on v0.15.8, the version now pinned, before the pin moved to it.
+ * unchanged on v0.15.8 and v0.15.12 (the version now pinned) before the pin moved to each.
  * The argument-building helpers are `internal` pure functions so the shapes can be pinned by
  * fixture-free unit tests without standing up a server.
  */

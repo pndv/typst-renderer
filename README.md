@@ -178,9 +178,8 @@ No external tools required. The plugin handles everything on first launch.
 
 - **IntelliJ-based IDE** — Compatible with IntelliJ IDEA, Android Studio, CLion, GoLand, PyCharm, Rider, RustRover,
   WebStorm, and eight more.
-- **IDE version — 2026.1 only (build `261.x`).** This release is **not yet compatible with 2026.2**: the platform's
-  bundled LSP API changed in a binary-incompatible way, so the plugin is pinned to the 2026.1 line for now. 2026.2
-  support is tracked in [issue #74](https://github.com/pndv/typst-renderer/issues/74).
+- **IDE version — 2026.3 (build `263.x`).** From 0.7.0 the plugin targets the 2026.3 line only; on 2026.2 (build
+  `262.x`), install 0.6.2 from the plugin's **Versions** tab on JetBrains Marketplace.
 - **Internet connection** — Required on first launch to download tinymist from GitHub. Subsequent launches work fully
   offline.
 - **Custom tinymist path** — Already have tinymist installed? It will be detected automatically, or you can set a custom

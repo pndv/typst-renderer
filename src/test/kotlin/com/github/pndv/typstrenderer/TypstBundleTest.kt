@@ -9,7 +9,6 @@ class TypstBundleTest : BasePlatformTestCase() {
     }
 
     fun testActionTextResolution() {
-        if (!pluginRegisteredInTestPlatform()) return
         val actionManager = com.intellij.openapi.actionSystem.ActionManager.getInstance()
 
         val compileAction = actionManager.getAction("Typst.Compile")
@@ -23,7 +22,6 @@ class TypstBundleTest : BasePlatformTestCase() {
     }
 
     fun testNewFileActionRegistration() {
-        if (!pluginRegisteredInTestPlatform()) return
         val actionManager = com.intellij.openapi.actionSystem.ActionManager.getInstance()
 
         val newFileAction = actionManager.getAction("Typst.NewFile")
@@ -73,7 +71,6 @@ class TypstBundleTest : BasePlatformTestCase() {
     }
 
     fun testNewFileTemplateRegistered() {
-        if (!pluginRegisteredInTestPlatform()) return
         val template =
             com.intellij.ide.fileTemplates.FileTemplateManager.getInstance(project).getInternalTemplate("TypstFile")
         assertNotNull("Internal template TypstFile should be registered", template)

@@ -298,7 +298,7 @@ class TypstLspRenameHandler : RenameHandler, TitledHandler {
             edit.documentChanges?.forEach { change ->
                 if (change.isLeft) {
                     val docEdit = change.left
-                    applyTextEdits(docEdit.textDocument.uri, docEdit.edits)
+                    applyTextEdits(docEdit.textDocument.uri, plainTextEdits(docEdit))
                 } else {
                     applyResourceOperation(change.right)
                 }
@@ -354,6 +354,29 @@ class TypstLspRenameHandler : RenameHandler, TitledHandler {
             LOG.info("Renaming ${source.name} to $newName")
             source.rename(this, newName)
         }
+    }
+
+    /**
+     * Reads the edits of a [TextDocumentEdit] as plain [TextEdit]s. Since the protocol added
+     * snippet edits, each entry is either a plain edit or a [SnippetTextEdit].
+     */
+    internal fun plainTextEdits(docEdit: TextDocumentEdit): List<TextEdit> =
+        docEdit.edits.orEmpty().mapNotNull { edit ->
+            when {
+                edit == null -> null
+                edit.isLeft -> edit.left
+                else -> snippetAsTextEdit(edit.right)
+            }
+        }
+
+    /**
+     * Flattens a snippet edit to a plain text edit. Rename results never need tab stops, so the
+     * snippet's text is inserted as-is.
+     */
+    private fun snippetAsTextEdit(snippetEdit: SnippetTextEdit): TextEdit {
+        val text = snippetEdit.snippet?.value.orEmpty()
+        LOG.warn("Rename result contains a snippet edit; applying its text literally: $text")
+        return TextEdit(snippetEdit.range, text)
     }
 
     /**

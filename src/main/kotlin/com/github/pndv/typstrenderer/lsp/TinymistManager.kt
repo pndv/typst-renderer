@@ -58,7 +58,7 @@ class TinymistManager {
 
     /**
      * Returns the expected path for the downloaded tinymist binary: inside a folder named after
-     * the version this plugin pins, such as `bin/0.15.8/tinymist.exe`.
+     * the version this plugin pins, such as `bin/0.15.12/tinymist.exe`.
      *
      * The folder is what makes a downloaded tinymist follow the plugin. A binary used to be
      * downloaded once to a fixed path and kept forever, so a plugin update that moved to a newer
