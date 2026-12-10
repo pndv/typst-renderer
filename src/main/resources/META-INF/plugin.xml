@@ -38,6 +38,11 @@
         <lang.commenter language="Typst"
                         implementationClass="com.github.pndv.typstrenderer.language.TypstCommenter"/>
 
+        <!-- TODO comments: the TODO tool window index and editor TODO highlighting -->
+        <todoIndexer filetype="Typst"
+                     implementationClass="com.github.pndv.typstrenderer.language.TypstTodoIndexer"/>
+        <indexPatternBuilder implementation="com.github.pndv.typstrenderer.language.TypstIndexPatternBuilder"/>
+
         <!-- Live templates (Settings > Editor > Live Templates > Typst) -->
         <liveTemplateContext contextId="Typst"
                              implementation="com.github.pndv.typstrenderer.language.TypstLiveTemplateContextType"/>

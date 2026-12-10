@@ -36,9 +36,9 @@ class TypstParserDefinition : ParserDefinition {
 
     override fun getFileNodeType(): IFileElementType = FILE
 
-    override fun getCommentTokens(): TokenSet = TokenSet.EMPTY
+    override fun getCommentTokens(): TokenSet = TypstTokenTypes.COMMENTS
 
-    override fun getStringLiteralElements(): TokenSet = TokenSet.EMPTY
+    override fun getStringLiteralElements(): TokenSet = TypstTokenTypes.STRINGS
 
     override fun createElement(node: ASTNode): PsiElement {
         return LeafPsiElement(node.elementType, node.chars)
