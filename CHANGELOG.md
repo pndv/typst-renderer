@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Typst project root setting now reaches the language server**
+  ([#155](https://github.com/pndv/typst-renderer/issues/155)).
+  The root was only used as the language server's working directory, which tinymist ignores when choosing a root. So,
+  absolute imports such as `#import "/utils/todo.typ"` in a Typst project inside a sub-folder were resolved against the
+  IntelliJ project folder and reported "file not found" error. The root is now sent to tinymist directly.
+  - Exported PDFs now go under the configured root as well, for example `<project>/thesis/target/` instead of
+    `<project>/target/`. Projects without a root override are unchanged.
+  - A relative root such as `thesis` is now resolved against the project folder. It used to be resolved against the
+    IDE's own working directory and was silently ignored. An override that does not point to a folder is now logged
+    as a warning.
+
 ## [0.7.0] - 2026-12-07
 
 ### Changed
