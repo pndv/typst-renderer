@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-14
+
 ### Fixed
 
 - **The Typst project root setting now reaches the language server**
@@ -545,7 +547,8 @@ in the tree, unwired, as a revert hatch and will be removed in a later release.
 - Settings page under <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Typst</kbd> for configuring binary paths
 - "Typst Output" tool window for viewing compilation output
 
-[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.0...HEAD
+[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.1...HEAD
+[0.7.1]: https://github.com/pndv/typst-renderer/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/pndv/typst-renderer/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/pndv/typst-renderer/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/pndv/typst-renderer/compare/0.6.0...0.6.1
