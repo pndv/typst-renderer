@@ -291,8 +291,10 @@ the vendored PDF.js viewer in JCEF. Possible causes if it doesn't work:
 
 ### PDF.js Version Pin
 
-The vendored PDF.js viewer is pinned to the 4.10.x line by a Renovate `<5.0.0` ceiling plus a build-gate assertion.
-PDF.js 5.x needs Chromium 141+, above what the bundled JCEF ships; the pin lifts once JCEF's Chromium catches up.
+The vendored PDF.js viewer is pinned to 6.5.x. A build-gate assertion fails the build if the committed assets drift
+from the pin, and Renovate never automerges PDF.js. PDF.js targets recent browsers, so each new major version may need
+a newer Chromium than the IDE's bundled JCEF ships (5.x and later need Chromium 140+). The 2026.3 platform (build 263)
+bundles Chromium 150, so check that ceiling before each major bump.
 Tracking the explicit JCEF-Chromium version and an upgrade doc is planned as Tier 4.3 in `docs/IMPROVEMENTS.md`.
 
 ### Gradle Verify Warnings

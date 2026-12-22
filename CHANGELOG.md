@@ -6,6 +6,12 @@
 
 ## [0.7.1] - 2026-12-14
 
+### Changed
+
+- **The PDF preview now uses PDF.js 6.5.438** (was 4.10.38). PDF.js 5.x and later need Chromium 140 or newer, and the
+  embedded browser in IntelliJ IDEA 2026.3 runs Chromium 150, so the 4.10.x hold is lifted. Renovate no longer caps
+  PDF.js at 4.x but never merges a PDF.js update automatically.
+
 ### Fixed
 
 - **The Typst project root setting now reaches the language server**

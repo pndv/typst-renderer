@@ -88,12 +88,12 @@ internal object PdfjsPreviewerRegistry {
  * Registered in plugin.xml:
  *   `<httpRequestHandler implementation="...PdfjsPreviewServer"/>`
  *
- * Note on PDF.js version: pinned to 4.10.x in [gradle/libs.versions.toml].
- * PDF.js 5.x aggressively adopts new JS APIs (URL.parse static, Uint8Array
- * toHex/fromHex, Map.prototype.getOrInsertComputed) that JCEF's bundled
- * Chromium (currently 137) doesn't yet ship. The 4.x line predates that
- * adoption pattern. When JetBrains upgrades JCEF to a newer Chromium build,
- * bump pdfjs in libs.versions.toml back to a 5.x release.
+ * Note on PDF.js version: pinned in [gradle/libs.versions.toml].
+ * PDF.js targets recent browsers, so each new major version may need a newer
+ * Chromium than the IDE's bundled JCEF ships (5.x and later need Chromium 140+
+ * for Uint8Array toHex/fromHex and Map.prototype.getOrInsertComputed). Keep the
+ * pin within what JCEF ships on the lowest supported platform (Chromium 150 on
+ * build 263).
  */
 internal class PdfjsPreviewServer : HttpRequestHandler() {
 
