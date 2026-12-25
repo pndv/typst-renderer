@@ -45,7 +45,11 @@ class TinymistLspServerDescriptor(
         isInContent = isInProjectContent(project, file),
     )
 
-    override fun createInitializationOptions(): Any = buildTinymistInitializationOptions(project, log)
+    // The root override must reach tinymist as `rootPath`: tinymist ignores its working
+    // directory when choosing a root, so without it the workspace folder (the IntelliJ
+    // project directory) always wins and absolute imports resolve against the wrong folder.
+    override fun createInitializationOptions(): Any =
+        buildTinymistInitializationOptions(project, log, rootPath = resolveTypstRootOverride(project))
 
     // Re-pin the configured main entry (tinymist.pinMain) each time this project-wide
     // server finishes initialising. The pin is runtime-only on the tinymist side, so it
@@ -94,7 +98,9 @@ class TinymistExternalFileLspServerDescriptor(
         isUnderRoot = VfsUtilCore.isAncestor(rootDir, file, false),
     )
 
-    override fun createInitializationOptions(): Any = buildTinymistInitializationOptions(project, log)
+    // No `rootPath`: the project-level root override belongs to files inside the project.
+    // This client is rooted at the external file's own folder via its workspace folder.
+    override fun createInitializationOptions(): Any = buildTinymistInitializationOptions(project, log, rootPath = null)
 
     override fun createCommandLine(): GeneralCommandLine {
         log.debug { "Creating Tinymist LSP command line for external root ${rootDir.path}" }
@@ -198,19 +204,31 @@ internal fun tinymistLspCustomization(log: Logger): LspCustomization = object : 
  * prose-heavy documents (issue #88). With it on, prose reflows to typstyle's print
  * width (default 120). See docs/issue-88-autoformat-diagnosis.md for the evidence.
  *
- * The export directory is read at LSP init, so the project settings page restarts the
- * server when it changes — same pattern as the project-root and font-path overrides.
+ * `rootPath`, when non-null, is the user's Typst project root override. tinymist takes a
+ * file's root from `rootPath` first and only otherwise from the workspace folder that
+ * contains it, so this is the only way to make absolute imports (`#import "/…"`) and the
+ * `$root` variable in `outputPath` follow the override. It is omitted when no override is
+ * set, leaving tinymist to pick the containing content root as before.
+ *
+ * The export directory and the root override are read at LSP init, so the project settings
+ * page restarts the server when either changes — same pattern as the font-path override.
  */
-internal fun buildTinymistInitializationOptions(project: Project, log: Logger): Any {
+internal fun buildTinymistInitializationOptions(project: Project, log: Logger, rootPath: String?): Any {
     val exportPath = TypstProjectSettingsState.getInstance(project).typstExportPath
-    val outputPath = buildOutputPathTemplate(exportPath)
-    val options = mapOf(
-        "outputPath" to outputPath,
-        "exportPdf" to "never",
-        "formatterProseWrap" to true,
-    )
+    val options = buildTinymistInitializationOptions(exportPath, rootPath)
     log.debug { "tinymist initializationOptions: $options" }
     return options
+}
+
+/**
+ * Pure-function core of [buildTinymistInitializationOptions], unit-testable without a
+ * project fixture.
+ */
+internal fun buildTinymistInitializationOptions(exportPath: String, rootPath: String?): Map<String, Any> = buildMap {
+    put("outputPath", buildOutputPathTemplate(exportPath))
+    put("exportPdf", "never")
+    put("formatterProseWrap", true)
+    rootPath?.let { put("rootPath", it) }
 }
 
 /**

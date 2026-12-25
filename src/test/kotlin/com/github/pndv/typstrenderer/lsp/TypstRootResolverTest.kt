@@ -31,6 +31,7 @@ class TypstRootResolverTest {
         private lateinit var basePath: String
         private lateinit var missingPath: String
         private lateinit var regularFilePath: String
+        private lateinit var nestedRootPath: String
 
         @JvmStatic
         @BeforeClass
@@ -41,6 +42,7 @@ class TypstRootResolverTest {
             missingPath = File(workDir, "does-not-exist").absolutePath
             regularFilePath = File(workDir, "not-a-directory")
                 .apply { writeText("regular file") }.absolutePath
+            nestedRootPath = File(basePath, "thesis").apply { mkdirs() }.absolutePath
         }
 
         @JvmStatic
@@ -142,6 +144,67 @@ class TypstRootResolverTest {
         assertNull(
             "When override is invalid and there is no basePath fallback, return null",
             result,
+        )
+    }
+
+    @Test
+    fun resolveTypstRoot_relativeOverride_isResolvedAgainstBasePath() { // A value such as `thesis` must mean `<project>/thesis`, not `<IDE working directory>/thesis`.
+        val result = resolveTypstRoot(
+            configuredOverride = "thesis",
+            projectBasePath = basePath,
+        )
+
+        assertEquals(nestedRootPath, result)
+    }
+
+    @Test
+    fun resolveTypstRoot_relativeOverrideWithDotSegments_isNormalised() {
+        val result = resolveTypstRoot(
+            configuredOverride = "./thesis/../thesis",
+            projectBasePath = basePath,
+        )
+
+        assertEquals(nestedRootPath, result)
+    }
+
+    @Test
+    fun resolveTypstRoot_relativeOverrideMissingUnderBasePath_fallsThroughToBasePath() {
+        val result = resolveTypstRoot(
+            configuredOverride = "no-such-folder",
+            projectBasePath = basePath,
+        )
+
+        assertEquals(basePath, result)
+    }
+
+    @Test
+    fun resolveTypstRootOverride_relativeOverrideAndBasePathNull_returnsNull() {
+        assertNull(resolveTypstRootOverride(configuredOverride = "thesis", projectBasePath = null))
+    }
+
+    @Test
+    fun resolveTypstRootOverride_blankOverride_returnsNullWithoutBasePathFallback() { // tinymist must receive no rootPath at all when nothing is configured.
+        assertNull(resolveTypstRootOverride(configuredOverride = "  ", projectBasePath = basePath))
+    }
+
+    @Test
+    fun resolveTypstRootOverride_invalidOverride_returnsNullWithoutBasePathFallback() {
+        assertNull(resolveTypstRootOverride(configuredOverride = missingPath, projectBasePath = basePath))
+    }
+
+    @Test
+    fun resolveTypstRootOverride_absoluteOverride_isReturned() {
+        assertEquals(
+            nestedRootPath,
+            resolveTypstRootOverride(configuredOverride = nestedRootPath, projectBasePath = basePath)
+        )
+    }
+
+    @Test
+    fun resolveTypstRootOverride_overrideWithSurroundingWhitespace_isTrimmed() {
+        assertEquals(
+            nestedRootPath,
+            resolveTypstRootOverride(configuredOverride = "  thesis  ", projectBasePath = basePath)
         )
     }
 }

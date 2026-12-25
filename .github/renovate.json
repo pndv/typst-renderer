@@ -16,11 +16,11 @@
       "automerge": false
     },
     {
-      "description": "Hold PDF.js on the 4.x line: 5.x and 6.x adopt Uint8Array.toHex/toBase64 and Map.prototype.getOrInsertComputed, which the bundled JCEF (Chromium 137) does not ship — the PDF preview breaks with 'toHex is not a function'. Raise this ceiling only once the JetBrains Runtime ships Chromium >= 140, and re-run `./gradlew downloadPdfJs` when bumping.",
+      "description": "PDF.js targets recent browsers, so each new major version may need a newer Chromium than the IDE's bundled JCEF ships (Chromium 150 on build 263); never automerge it. Check the minimum Chromium a new release needs against the JCEF of the lowest supported platform, and re-run `./gradlew downloadPdfJs` when bumping: the pin alone does not re-vendor the assets.",
       "matchPackageNames": [
         "mozilla/pdf.js"
       ],
-      "allowedVersions": "<5.0.0"
+      "automerge": false
     }
   ],
   "customManagers": [

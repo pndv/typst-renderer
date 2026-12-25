@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-14
+
+### Changed
+
+- **The PDF preview now uses PDF.js 6.5.438** (was 4.10.38). PDF.js 5.x and later need Chromium 140 or newer, and the
+  embedded browser in IntelliJ IDEA 2026.3 runs Chromium 150, so the 4.10.x hold is lifted. Renovate no longer caps
+  PDF.js at 4.x but never merges a PDF.js update automatically.
+
+### Fixed
+
+- **The Typst project root setting now reaches the language server**
+  ([#155](https://github.com/pndv/typst-renderer/issues/155)).
+  The root was only used as the language server's working directory, which tinymist ignores when choosing a root. So,
+  absolute imports such as `#import "/utils/todo.typ"` in a Typst project inside a sub-folder were resolved against the
+  IntelliJ project folder and reported "file not found" error. The root is now sent to tinymist directly.
+  - Exported PDFs now go under the configured root as well, for example `<project>/thesis/target/` instead of
+    `<project>/target/`. Projects without a root override are unchanged.
+  - A relative root such as `thesis` is now resolved against the project folder. It used to be resolved against the
+    IDE's own working directory and was silently ignored. An override that does not point to a folder is now logged
+    as a warning.
+
 ## [0.7.0] - 2026-12-07
 
 ### Changed
@@ -532,7 +553,8 @@ in the tree, unwired, as a revert hatch and will be removed in a later release.
 - Settings page under <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Typst</kbd> for configuring binary paths
 - "Typst Output" tool window for viewing compilation output
 
-[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.0...HEAD
+[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.1...HEAD
+[0.7.1]: https://github.com/pndv/typst-renderer/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/pndv/typst-renderer/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/pndv/typst-renderer/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/pndv/typst-renderer/compare/0.6.0...0.6.1

@@ -24,7 +24,7 @@ import javax.swing.JComponent
  * Project-scoped settings page (Settings > Tools > Typst > Project Overrides).
  *
  * Surfaces the per-project overrides held in [TypstProjectSettingsState]:
- *   - `typstProjectRoot` → `--root` (typst CLI) / process cwd (tinymist LSP)
+ *   - `typstProjectRoot` → `--root` (typst CLI) / `rootPath` initialisation option (tinymist LSP)
  *   - `typstFontPath`    → `--font-path` (both typst CLI and tinymist LSP)
  *   - `typstExportPath`  → tinymist `outputPath` template (export directory)
  *
@@ -90,10 +90,9 @@ class TypstProjectSettingsConfigurable(private val project: Project) : Configura
         val fontPathChanged = settings.typstFontPath != fontPathBeforeApply
         val exportPathChanged = settings.typstExportPath != exportPathBeforeApply
         val mainFileChanged = settings.typstMainFile != mainFileBeforeApply
-        if (rootChanged || fontPathChanged || exportPathChanged) { // tinymist reads --font-path and its working directory at process spawn,
-            // and the outputPath template at LSP init — bounce the server so the new
-            // argv and initializationOptions take effect. The restart drives the server back
-            // to Running, and TypstMainFilePinServerListener re-sends (or omits) the pin then.
+        if (rootChanged || fontPathChanged || exportPathChanged) { // tinymist reads --font-path at process spawn, and rootPath and the outputPath template at LSP init —
+            // bounce the server so the new argv and initializationOptions take effect. The restart drives the server
+            // back to Running, and TypstMainFilePinServerListener re-sends (or omits) the pin then.
             val lspClientManager = LspClientManager.getInstance(project)
             ApplicationManager.getApplication().executeOnPooledThread {
                 log.debug {"Settings changed. Restarting LSP server for project ${project.name}"}

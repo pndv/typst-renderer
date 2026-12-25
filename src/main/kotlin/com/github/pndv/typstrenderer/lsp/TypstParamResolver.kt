@@ -1,30 +1,34 @@
 package com.github.pndv.typstrenderer.lsp
 
 import com.github.pndv.typstrenderer.settings.TypstProjectSettingsState
+import com.intellij.openapi.diagnostic.Logger
+import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
+private val log = Logger.getInstance("com.github.pndv.typstrenderer.lsp.TypstParamResolver")
+
 /**
- * Resolves the Typst project root that should be passed via `--root` to the
- * typst CLI and used as the working directory for the tinymist LSP (which
- * drives the LSP `initialize` request's `rootUri`).
+ * Resolves the Typst project root: the directory that absolute imports such as
+ * `#import "/utils/todo.typ"` are resolved against. It is passed via `--root` to the
+ * typst CLI and as `rootPath` to the tinymist LSP (see [resolveTypstRootOverride]).
  *
  * Resolution order:
  * 1. Configured override from [TypstProjectSettingsState.typstProjectRoot]
- *    when non-blank AND the path exists as a directory.
+ *    when non-blank AND it resolves to an existing directory. A relative override
+ *    (for example `thesis`) is resolved against `project.basePath`.
  * 2. `project.basePath` if non-null.
  * 3. `null` — callers should not pass `--root`, and tinymist will fall back
  *    to its own root auto-detection.
  *
- * The override-must-exist guard means a stale or mistyped setting silently
- * falls through to `project.basePath` rather than producing a typst CLI
- * error for an invalid path. (A user-facing warning for the "override set
- * but invalid" case is tracked under Tier 1.2.2 Part B's notification
- * scope; today it's a silent fallthrough, matching the pre-Part-A
- * behaviour where no override existed.)
+ * The override-must-exist guard means a stale or mistyped setting falls through to
+ * `project.basePath` rather than producing a typst CLI error for an invalid path;
+ * the fall-through is logged as a warning.
  */
 fun resolveTypstRoot(project: Project): String? {
     if (project.isDisposed) return null
@@ -43,11 +47,60 @@ fun resolveTypstRoot(project: Project): String? {
 internal fun resolveTypstRoot(
     configuredOverride: String,
     projectBasePath: String?,
+): String? = resolveTypstRootOverride(configuredOverride, projectBasePath) ?: projectBasePath
+
+/**
+ * Resolves only the user's Typst project root override, with no fallback to
+ * `project.basePath`. Returns `null` when no valid override is configured.
+ *
+ * This is the value sent to tinymist as `rootPath`. tinymist chooses a file's root
+ * from `rootPath` first and otherwise from the LSP workspace folder that contains
+ * the file; the process working directory plays no part. Without `rootPath` the
+ * IntelliJ project directory always wins, so an override pointing at a sub-folder
+ * would have no effect on import resolution. When no override is set, `rootPath`
+ * is deliberately omitted so that tinymist keeps choosing per content root.
+ */
+fun resolveTypstRootOverride(project: Project): String? {
+    if (project.isDisposed) return null
+    return resolveTypstRootOverride(
+        configuredOverride = TypstProjectSettingsState.getInstance(project).typstProjectRoot,
+        projectBasePath = project.basePath,
+    )
+}
+
+/**
+ * Pure-function core of [resolveTypstRootOverride]. A relative [configuredOverride]
+ * is resolved against [projectBasePath] — not against the IDE process's working
+ * directory — and the result is returned as a normalised absolute path.
+ */
+internal fun resolveTypstRootOverride(
+    configuredOverride: String,
+    projectBasePath: String?,
 ): String? {
-    if (configuredOverride.isNotBlank() && File(configuredOverride).isDirectory) {
-        return configuredOverride
+    val trimmed = configuredOverride.trim()
+    if (trimmed.isEmpty()) return null
+
+    val candidate = try {
+        val raw = Path.of(trimmed)
+        when {
+            raw.isAbsolute -> raw
+            projectBasePath != null -> Path.of(projectBasePath).resolve(raw)
+            else -> {
+                log.warn("Typst project root override '$trimmed' is relative but the project has no base path; ignoring it")
+                return null
+            }
+        }.toAbsolutePath().normalize()
+    } catch (e: InvalidPathException) {
+        log.warn("Typst project root override '$trimmed' is not a valid path; ignoring it", e)
+        return null
     }
-    return projectBasePath
+
+    if (!Files.isDirectory(candidate)) {
+        log.warn("Typst project root override '$trimmed' does not resolve to a directory ($candidate); ignoring it")
+        return null
+    }
+    log.debug { "Typst project root override '$trimmed' resolved to $candidate" }
+    return candidate.toString()
 }
 
 /**
