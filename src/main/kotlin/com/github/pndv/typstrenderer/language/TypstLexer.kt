@@ -22,9 +22,21 @@ import com.intellij.psi.tree.IElementType
  *
  * The lexer does not track markup/code/math modes, so string literals are recognised by a
  * heuristic: a `"` only opens a string when its closing `"` is on the same line. An unpaired quote
- * in prose therefore stays a single character instead of swallowing the rest of the file. The
- * known trade-off is that a `//` between two quotes on one line of markup is not treated as a
- * comment, although Typst itself would treat it as one.
+ * in prose therefore stays a single character instead of swallowing the rest of the file.
+ *
+ * Known limitations of that heuristic, accepted because TODOs are rarely written inside quotes and
+ * the only effect is on the TODO list and its highlighting:
+ *
+ * - **Missed TODO** — a `//` between two quotes on one line of markup is read as part of a string,
+ *   although Typst treats it as a comment: `He said "use this // todo: verify" yesterday.`
+ * - **False TODO** — Typst strings may span lines, but the opening quote of such a string has no
+ *   partner on its own line, so a `//` on a later line is read as a comment:
+ *   ```
+ *   #let note = "first line
+ *   // todo: inside the string"
+ *   ```
+ *
+ * Removing them would require tracking Typst's markup, code and maths modes.
  *
  * Every construct is a single token, so the lexer is stateless at token boundaries ([getState]
  * is always `0`) and the editor can restart it from any token start.

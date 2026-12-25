@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **TODO comments in Typst files now appear in the TODO tool window and are highlighted in the editor**
+  ([#134](https://github.com/pndv/typst-renderer/issues/134)). Line comments and block comments are matched against the
+  IDE's own patterns under **Settings > Editor > TODO**, so `todo` and `fixme` work in any letter case, as do custom
+  patterns. Text that only looks like a comment, such as a `//` in raw text or a link, is ignored.
+  - Known limitation: a TODO after a `//` between two quotation marks on the same line of prose is not listed.
+  - Known limitation: in a string that spans several lines, a line containing `// todo` is listed although it is not a
+    comment.
+
 ## [0.7.1] - 2026-12-14
 
 ### Changed
