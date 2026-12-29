@@ -13,6 +13,10 @@
   - Known limitation: a TODO after a `//` between two quotation marks on the same line of prose is not listed.
   - Known limitation: in a string that spans several lines, a line containing `// todo` is listed although it is not a
     comment.
+- **A block comment that is never closed is now marked as an error in the editor**, because Typst silently ignores the
+  rest of the document after it. A **Close comment** quick fix adds the missing `*/` at the end of the file. Preview and
+  export are not affected.
+  - Known limitation: a `/*` inside a string that spans several lines is reported although it is not a comment.
 
 ## [0.7.1] - 2026-12-14
 
