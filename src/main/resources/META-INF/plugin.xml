@@ -38,6 +38,15 @@
         <lang.commenter language="Typst"
                         implementationClass="com.github.pndv.typstrenderer.language.TypstCommenter"/>
 
+        <!-- TODO comments: the TODO tool window index and editor TODO highlighting -->
+        <todoIndexer filetype="Typst"
+                     implementationClass="com.github.pndv.typstrenderer.language.TypstTodoIndexer"/>
+        <indexPatternBuilder implementation="com.github.pndv.typstrenderer.language.TypstIndexPatternBuilder"/>
+
+        <!-- Editor error for a block comment that is never closed -->
+        <annotator language="Typst"
+                   implementationClass="com.github.pndv.typstrenderer.language.TypstUnclosedCommentAnnotator"/>
+
         <!-- Live templates (Settings > Editor > Live Templates > Typst) -->
         <liveTemplateContext contextId="Typst"
                              implementation="com.github.pndv.typstrenderer.language.TypstLiveTemplateContextType"/>

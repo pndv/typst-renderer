@@ -2,19 +2,20 @@ package com.github.pndv.typstrenderer.language
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Tests for [TypstLexer]'s token boundaries.
+ * Tests for [TypstLexer]'s token boundaries and token types.
  *
  * [TypstLexer] extends `LexerBase` and depends on nothing beyond [TypstTokenTypes],
  * so it can be driven directly from a plain JUnit test without a `BasePlatformTestCase`
  * fixture — `start`/`advance` are called the same way the editor highlighter calls them.
  *
- * The lexer emits a single token type for the whole file; what these tests pin down is
- * *where the boundaries fall*, since that is the only thing the lexer decides. Runs of
- * word characters and runs of whitespace each collapse into one token, while every other
- * character stands alone.
+ * Most tokens are plain content, and the first group of tests pins down *where the boundaries
+ * fall* for it: runs of word characters and runs of whitespace each collapse into one token,
+ * while every other character stands alone. The second group covers comments and the
+ * constructs (raw, strings, links, escapes) whose `//` must not be read as a comment.
  */
 class TypstLexerTest {
 
@@ -87,6 +88,140 @@ class TypstLexerTest {
         assertEquals(3, lexer.tokenStart)
         assertEquals(5, lexer.tokenEnd)
         assertEquals(TypstTokenTypes.CONTENT, lexer.tokenType)
+    }
+
+    /** Drives the lexer over [text] and returns each token as `TYPE:text`. */
+    private fun typedTokens(text: String): List<String> {
+        val lexer = TypstLexer()
+        lexer.start(text, 0, text.length, 0)
+        val tokens = mutableListOf<String>()
+        while (lexer.tokenType != null) {
+            tokens += "${lexer.tokenType}:${text.substring(lexer.tokenStart, lexer.tokenEnd)}"
+            lexer.advance()
+        }
+        return tokens
+    }
+
+    /** Returns only the tokens of [type] that the lexer finds in [text]. */
+    private fun tokensOfType(text: String, type: Any): List<String> {
+        val lexer = TypstLexer()
+        lexer.start(text, 0, text.length, 0)
+        val tokens = mutableListOf<String>()
+        while (lexer.tokenType != null) {
+            if (lexer.tokenType == type) tokens += text.substring(lexer.tokenStart, lexer.tokenEnd)
+            lexer.advance()
+        }
+        return tokens
+    }
+
+    @Test
+    fun lineCommentRunsToTheLineBreak() {
+        assertEquals(
+            listOf("CONTENT:a", "CONTENT: ", "LINE_COMMENT:// TODO tidy", "CONTENT:\n", "CONTENT:b"),
+            typedTokens("a // TODO tidy\nb"),
+        )
+    }
+
+    @Test
+    fun lineCommentStopsBeforeCarriageReturn() {
+        assertEquals(listOf("// x"), tokensOfType("// x\r\ny", TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun blockCommentsNest() {
+        val text = "/* outer /* inner */ still outer */ after"
+        assertEquals(listOf("/* outer /* inner */ still outer */"), tokensOfType(text, TypstTokenTypes.BLOCK_COMMENT))
+    }
+
+    @Test
+    fun blockCommentSpansLines() {
+        assertEquals(listOf("/* a\n todo b */"), tokensOfType("x /* a\n todo b */ y", TypstTokenTypes.BLOCK_COMMENT))
+    }
+
+    @Test
+    fun unclosedBlockCommentRunsToTheEndWithItsOwnType() {
+        val text = "x /* open /* nested */\nstill"
+        assertEquals(listOf("/* open /* nested */\nstill"), tokensOfType(text, TypstTokenTypes.UNCLOSED_BLOCK_COMMENT))
+        assertEquals(emptyList<String>(), tokensOfType(text, TypstTokenTypes.BLOCK_COMMENT))
+    }
+
+    @Test
+    fun slashesInsideInlineRawAreNotAComment() {
+        val text = "see `a // b` here"
+        assertEquals(listOf("`a // b`"), tokensOfType(text, TypstTokenTypes.RAW))
+        assertEquals(emptyList<String>(), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun rawBlockClosesOnlyAtAFenceOfTheSameLength() {
+        val text = "```typ\n// todo inside `x` and ``y``\n```\n// todo outside"
+        assertEquals(listOf("```typ\n// todo inside `x` and ``y``\n```"), tokensOfType(text, TypstTokenTypes.RAW))
+        assertEquals(listOf("// todo outside"), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun twoBackticksAreAnEmptyRawSpan() {
+        assertEquals(listOf("``"), tokensOfType("`` // c", TypstTokenTypes.RAW))
+        assertEquals(listOf("// c"), tokensOfType("`` // c", TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun slashesInsideAStringAreNotAComment() {
+        val text = "#let url = \"a // b\" // real"
+        assertEquals(listOf("\"a // b\""), tokensOfType(text, TypstTokenTypes.STRING))
+        assertEquals(listOf("// real"), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun escapedQuoteDoesNotCloseAString() {
+        assertEquals(listOf("\"a \\\" // b\""), tokensOfType("\"a \\\" // b\"", TypstTokenTypes.STRING))
+    }
+
+    @Test
+    fun unpairedQuoteStaysASingleCharacter() { // A lone quote in prose must not swallow the rest of the line, or the comment after it.
+        val text = "a 5\" screen // todo"
+        assertEquals(emptyList<String>(), tokensOfType(text, TypstTokenTypes.STRING))
+        assertEquals(listOf("// todo"), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun linkIsNotAComment() {
+        val text = "see https://example.org//path more // note"
+        assertEquals(listOf("// note"), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+        assertTrue(tokenise(text).contains("https://example.org//path"))
+    }
+
+    @Test
+    fun linkStopsBeforeAnUnbalancedClosingBracket() {
+        assertTrue(tokenise("[see http://x.org/a(b)]").contains("http://x.org/a(b)"))
+    }
+
+    @Test
+    fun wordHttpWithoutSchemeSeparatorIsAPlainWord() {
+        assertEquals(listOf("http", " ", "x"), tokenise("http x"))
+    }
+
+    @Test
+    fun escapedSlashDoesNotStartAComment() {
+        assertEquals(emptyList<String>(), tokensOfType("a \\// b", TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun escapedBacktickDoesNotStartRaw() {
+        val text = "a \\` b // c"
+        assertEquals(emptyList<String>(), tokensOfType(text, TypstTokenTypes.RAW))
+        assertEquals(listOf("// c"), tokensOfType(text, TypstTokenTypes.LINE_COMMENT))
+    }
+
+    @Test
+    fun lexerStateIsAlwaysZero() { // Every construct is a single token, so a restart from any token start needs no carried state.
+        val text = "/* a */ `b` \"c\" // d\ne"
+        val lexer = TypstLexer()
+        lexer.start(text, 0, text.length, 0)
+        while (lexer.tokenType != null) {
+            assertEquals(0, lexer.state)
+            lexer.advance()
+        }
     }
 
     @Test

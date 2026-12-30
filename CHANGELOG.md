@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **TODO comments in Typst files now appear in the TODO tool window and are highlighted in the editor**
+  ([#134](https://github.com/pndv/typst-renderer/issues/134)). Line comments and block comments are matched against the
+  IDE's own patterns under **Settings > Editor > TODO**, so `todo` and `fixme` work in any letter case, as do custom
+  patterns. Text that only looks like a comment, such as a `//` in raw text or a link, is ignored.
+  - Known limitation: a TODO after a `//` between two quotation marks on the same line of prose is not listed.
+  - Known limitation: in a string that spans several lines, a line containing `// todo` is listed although it is not a
+    comment.
+- **A block comment that is never closed is now marked as an error in the editor**, because Typst silently ignores the
+  rest of the document after it. A **Close comment** quick fix adds the missing `*/` at the end of the file. Preview and
+  export are not affected.
+  - Known limitation: a `/*` inside a string that spans several lines is reported although it is not a comment.
+
 ### Changed
 
 - **The PDF preview now uses PDF.js 6.5.438** (was 4.10.38). PDF.js 5.x and later need Chromium 140 or newer, and the
