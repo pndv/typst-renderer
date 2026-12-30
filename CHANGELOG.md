@@ -18,8 +18,6 @@
   export are not affected.
   - Known limitation: a `/*` inside a string that spans several lines is reported although it is not a comment.
 
-## [0.7.1] - 2026-12-14
-
 ### Changed
 
 - **The PDF preview now uses PDF.js 6.5.438** (was 4.10.38). PDF.js 5.x and later need Chromium 140 or newer, and the
