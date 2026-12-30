@@ -26,6 +26,8 @@
   embedded browser in IntelliJ IDEA 2026.3 runs Chromium 150, so the 4.10.x hold is lifted. Renovate no longer caps
   PDF.js at 4.x but never merges a PDF.js update automatically.
 
+## [0.7.1] - 2026-12-14
+
 ### Fixed
 
 - **The Typst project root setting now reaches the language server**
