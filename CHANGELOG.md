@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 
 - **TODO comments in Typst files now appear in the TODO tool window and are highlighted in the editor**
@@ -567,7 +569,8 @@ in the tree, unwired, as a revert hatch and will be removed in a later release.
 - Settings page under <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>Typst</kbd> for configuring binary paths
 - "Typst Output" tool window for viewing compilation output
 
-[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.7.1...HEAD
+[Unreleased]: https://github.com/pndv/typst-renderer/compare/0.8.0...HEAD
+[0.8.0]: https://github.com/pndv/typst-renderer/compare/0.7.1...0.8.0
 [0.7.1]: https://github.com/pndv/typst-renderer/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/pndv/typst-renderer/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/pndv/typst-renderer/compare/0.6.1...0.6.2
